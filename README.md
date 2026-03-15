@@ -1,6 +1,6 @@
 # PostlyDue
 
-Base de desarrollo dockerizada con Vue 3 + Vite, Django, PostgreSQL y Caddy.
+Base de desarrollo dockerizada con Vue 3 + Vite, Django, PostgreSQL, Redis, Celery y Caddy.
 
 ## Arquitectura
 
@@ -16,6 +16,8 @@ Navegador → localhost:80 (Caddy)
 | **frontend** | Vue 3 + Vite     | 5173           | SPA con hot reload             |
 | **backend**  | Django 5.1       | 8000           | API con autoreload             |
 | **db**       | PostgreSQL 16    | 5432           | Base de datos                  |
+| **redis**    | Redis 7          | 6379           | Broker de Celery               |
+| **celery**   | Celery 5         | —              | Worker para tareas asíncronas  |
 
 ## Requisitos
 
@@ -47,7 +49,8 @@ Abre [http://localhost](http://localhost) en tu navegador.
 
 - **Frontend**: edita archivos en `frontend/src/` → Vite aplica hot reload automáticamente.
 - **Backend**: edita archivos en `backend/` → Django aplica autoreload automáticamente.
-- Los cambios se reflejan sin reiniciar contenedores.
+- **Celery**: el worker usa el mismo código del backend. Para que recoja cambios, reinícialo con `docker compose restart celery`.
+- Los cambios en frontend y backend se reflejan sin reiniciar contenedores.
 
 ## Comandos útiles
 
@@ -63,6 +66,9 @@ docker compose exec backend python manage.py startapp nombre_app
 
 # Parar todo
 docker compose down
+
+# Reiniciar Celery worker (para recoger cambios)
+docker compose restart celery
 
 # Parar todo y borrar volúmenes (resetea la DB)
 docker compose down -v
@@ -95,6 +101,7 @@ PostlyDue/
     ├── manage.py
     └── postlydue/
         ├── settings.py         # Configuración Django
+        ├── celery.py           # Configuración Celery
         ├── urls.py             # Rutas principales
         ├── wsgi.py
         └── core/
